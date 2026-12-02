@@ -14,6 +14,10 @@
 #include "platform/platform.h"
 #include "profiling/profiling.h"
 #include "systime/systime.h"
+#include "uart-task/uart-task.h"
+
+// предел очереди приема UART
+#define UART_MAX_TXT 32
 
 // прикидка: за член ряда 4 операции с double, 175 + 110 + 190 + 110 = 585 тактов;
 // 1 000 000 членов по 585 тактов при 125 МГц — около 4,7 с
@@ -239,7 +243,6 @@ void print_edge(platform_line_mode_t mode, bool ok, uint32_t rise_us, uint32_t f
     }
     else
     {
-        // printf("edge %s: rise %u ms, fall %u ms\n", mode == PLATFORM_LINE_PUSH_PULL ? "pp" : "od", (unsigned)rise_us, (unsigned)fall_us);
         printf("edge %s: rise %.1f ms, fall %.1f ms\n", mode == PLATFORM_LINE_PUSH_PULL ? "pp" : "od", (float)rise_us / 1000, (float)fall_us / 1000);
     }
 }
@@ -260,6 +263,88 @@ static void cmd_edge(const command_t *command)
     }
 }
 
+void print_bytes(const uint8_t *data, size_t size)
+{
+    printf("rx: ");
+    for (uint32_t i = 0; i < size; i++)
+    {
+        if (isprint(data[i]) == 0)
+            printf(".");
+        else
+            printf("%c", (char)data[i]);
+    }
+    printf(" ");
+}
+
+void print_errors(uint32_t errors)
+{
+    printf("err: ");
+
+    if (errors == 0)
+    {
+        printf("none");
+    }
+    else
+    {
+        if (errors & (1u << PLATFORM_UART_FE))
+            // if (errors & (1u << 0))
+            printf("FE ");
+        if (errors & (1u << PLATFORM_UART_PE))
+            // if (errors & (1u << 1))
+            printf("PE ");
+        if (errors & (1u << PLATFORM_UART_BE))
+            // if (errors & (1u << 2))
+            printf("BE ");
+        if (errors & (1u << PLATFORM_UART_OE))
+            // if (errors & (1u << 3))
+            printf("OE ");
+    }
+
+    printf("\n");
+}
+
+static void cmd_loop(const command_t *command)
+{
+    if (strcmp(command->argv[0], "internal") == 0 || strcmp(command->argv[0], "pins") == 0)
+    {
+        platform_uart_loop_set(strcmp(command->argv[0], "internal") == 0);
+        printf("loop: %s\n", command->argv[0]);
+    }
+    else
+    {
+        printf("error: usage loop internal|pins\n");
+    }
+}
+
+static void print_echo(const uint8_t *data, size_t size, uint32_t errors)
+{
+    print_bytes(data, size);
+    print_errors(errors);
+}
+
+static void cmd_echo(const command_t *command)
+{
+    if (command->argc == 2)
+    {
+        if (strlen(command->argv[0]) <= UART_MAX_TXT)
+        {
+            bool started = uart_task_start(PLATFORM_UART0, PLATFORM_UART0, (const uint8_t *)command->argv[0], strlen(command->argv[0]), print_echo);
+            if (!started)
+            {
+                printf("error: uart is busy\n");
+            }
+        }
+        else
+        {
+            printf("error: text longer than %d\n", UART_MAX_TXT);
+        }
+    }
+    else
+    {
+        printf("error: usage echo <text>\n");
+    }
+}
+
 const api_command_t api_commands[] = {
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
@@ -273,6 +358,8 @@ const api_command_t api_commands[] = {
     {"profiling", "show all stopwatches", cmd_profiling},
     {"profiling_reset", "reset all stopwatches", cmd_profiling_reset},
     {"edge", "rise and fall of the RC line: edge pp|od", cmd_edge},
+    {"loop", "UART0 loopback: loop internal|pins", cmd_loop},
+    {"echo", "text through UART0 and back: echo <text>", cmd_echo},
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
