@@ -20,7 +20,11 @@
 #define UART0_TX_PIN 0
 #define UART0_RX_PIN 1
 
-// скорость модуля UART0
+// выводы модуля UART1
+#define UART1_TX_PIN 8
+#define UART1_RX_PIN 9
+
+// скорость модуля UART0 и UART1
 #define UART_BAUD 115200
 
 static const uint LED_PIN = 16;
@@ -56,6 +60,7 @@ void platform_init(void)
 
     // делитель, формат 8N1, очереди, включение модуля
     uart_init(uart0, UART_BAUD);
+    uart_init(uart1, UART_BAUD);
     platform_uart_loop_set(false);
 }
 
@@ -102,6 +107,7 @@ void platform_uart_loop_set(bool internal)
 {
     // пока петля включена, выводы модулю не нужны, и им ставят пустую функцию GPIO_FUNC_NULL
     uint function = internal ? GPIO_FUNC_NULL : GPIO_FUNC_UART;
+
     gpio_set_function(UART0_TX_PIN, function);
     gpio_set_function(UART0_RX_PIN, function);
 
@@ -112,6 +118,18 @@ void platform_uart_loop_set(bool internal)
     else
     {
         hw_clear_bits(&uart_get_hw(uart0)->cr, UART_UARTCR_LBE_BITS);
+    }
+
+    gpio_set_function(UART1_TX_PIN, function);
+    gpio_set_function(UART1_RX_PIN, function);
+
+    if (internal)
+    {
+        hw_set_bits(&uart_get_hw(uart1)->cr, UART_UARTCR_LBE_BITS);
+    }
+    else
+    {
+        hw_clear_bits(&uart_get_hw(uart1)->cr, UART_UARTCR_LBE_BITS);
     }
 }
 
@@ -163,4 +181,20 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
 uint32_t platform_uart_errors(platform_uart_t uart)
 {
     return uart_get_hw(uart_of(uart))->rsr & 0xf;
+}
+
+uint32_t platform_uart_baud_set(platform_uart_t uart, uint32_t baud)
+{
+    return uart_set_baudrate(uart_of(uart), baud);
+}
+
+void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity)
+{
+    static const uart_parity_t parities[] = {
+        UART_PARITY_NONE,
+        UART_PARITY_EVEN,
+        UART_PARITY_ODD,
+    };
+
+    uart_set_format(uart_of(uart), 8, 1, parities[parity]);
 }

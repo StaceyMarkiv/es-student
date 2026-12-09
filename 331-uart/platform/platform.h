@@ -58,3 +58,15 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size);
 
 // признаки ошибок приёма с прошлой очистки
 uint32_t platform_uart_errors(platform_uart_t uart);
+
+typedef enum
+{
+    PLATFORM_PARITY_NONE,
+    PLATFORM_PARITY_EVEN,
+    PLATFORM_PARITY_ODD,
+} platform_parity_t;
+
+// возвращает скорость, которая получилась после округления делителя
+uint32_t platform_uart_baud_set(platform_uart_t uart, uint32_t baud);
+
+void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity);
