@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 530328473923701C
 порт: COM9
-начало: 2026-12-09T22:58:09
+начало: 2026-12-09T23:09:26
    0.000 --> 
    0.500 --> help
    0.500 <-- help
@@ -45,24 +45,20 @@
    3.062 <-- parity: uart0 none, uart1 none
    3.500 --> baud_shift 0
    3.562 <-- baud_shift 0
-   3.562 <-- baud_shift: uart1 115207 baud
-   4.000 --> block irq
-   4.062 <-- block irq
-   4.062 <-- block: irq
-   4.062 <-- block irq: 64/64 match, err: none
-   4.500 --> block poll
-   4.562 <-- block poll
-   4.609 <-- block: poll
+   3.609 <-- baud_shift: uart1 115207 baud
+   4.047 --> block irq
+   4.109 <-- block irq
+   4.109 <-- block irq: 64/64 match, err: none
+   4.547 --> block poll
+   4.609 <-- block poll
    4.609 <-- block poll: 32/64 match, err: OE
    5.047 --> block irq
    5.109 <-- block irq
-   5.109 <-- block: irq
    5.109 <-- block irq: 64/64 match, err: none
    5.547 --> block poll
    5.609 <-- block poll
-   5.656 <-- block: poll
-   5.656 <-- block poll: 32/64 match, err: OE
-   6.078 --> block xx
-   6.156 <-- block xx
-   6.156 <-- error: usage block irq|poll
-итог: отправлено кадров 11, принято строк 50
+   5.609 <-- block poll: 32/64 match, err: OE
+   6.047 --> block xx
+   6.109 <-- block xx
+   6.109 <-- error: usage block irq|poll
+итог: отправлено кадров 11, принято строк 46

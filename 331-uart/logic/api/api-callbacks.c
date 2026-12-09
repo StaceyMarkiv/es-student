@@ -551,10 +551,6 @@ static void cmd_block(const command_t *command)
         {
             printf("error: uart is busy\n");
         }
-        else
-        {
-            printf("block: %s\n", command->argv[0]);
-        }
     }
     else
     {
