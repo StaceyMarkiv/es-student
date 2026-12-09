@@ -3,6 +3,7 @@
 #include "firmware.h"
 
 #include "api/api.h"
+#include "block-task/block-task.h"
 #include "button-task/button-task.h"
 #include "edge-task/edge-task.h"
 #include "led-task/led-task.h"
@@ -23,6 +24,7 @@ enum stopwatch_t
     STOPWATCH_PI,
     STOPWATCH_EDGE,
     STOPWATCH_UART,
+    STOPWATCH_BLOCK_TASK,
 };
 
 int main()
@@ -37,6 +39,7 @@ int main()
     profiling_stopwatch_init(STOPWATCH_PI, "pi");
     profiling_stopwatch_init(STOPWATCH_EDGE, "edge");
     profiling_stopwatch_init(STOPWATCH_UART, "uart");
+    profiling_stopwatch_init(STOPWATCH_BLOCK_TASK, "block_task");
 
     stdio_text_protocol_init();
     led_task_init();
@@ -65,6 +68,10 @@ int main()
         profiling_start(STOPWATCH_UART);
         uart_task_handle();
         profiling_stop(STOPWATCH_UART);
+
+        profiling_start(STOPWATCH_BLOCK_TASK);
+        block_task_handle();
+        profiling_stop(STOPWATCH_BLOCK_TASK);
 
         profiling_start(STOPWATCH_COMMAND);
         // принятая строка становится командой, команда — действием прибора
