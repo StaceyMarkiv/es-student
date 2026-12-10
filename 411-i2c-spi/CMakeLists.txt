@@ -24,12 +24,14 @@ target_link_libraries(platform PRIVATE
     pico_stdlib
     hardware_i2c
     hardware_spi
+    pico_multicore
 )
 
 # логика прибора: задачи и команды, без SDK
 add_library(logic STATIC
     logic/api/api.c
     logic/api/api-callbacks.c
+    logic/slave/slave.c
 )
 # путь к заголовкам — папка logic
 target_include_directories(logic PUBLIC 
