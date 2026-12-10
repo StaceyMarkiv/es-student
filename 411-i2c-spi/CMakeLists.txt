@@ -23,6 +23,7 @@ target_include_directories(platform PUBLIC
 target_link_libraries(platform PRIVATE
     pico_stdlib
     hardware_i2c
+    hardware_spi
 )
 
 # логика прибора: задачи и команды, без SDK
