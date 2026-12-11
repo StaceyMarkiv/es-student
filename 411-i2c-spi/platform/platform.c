@@ -147,23 +147,62 @@ void platform_slave_init(uint8_t address, platform_register_read_t read_register
     gpio_put(PICO_DEFAULT_LED_PIN, 0);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);
 
-    platform_spi_slave_reset();
+    // platform_spi_slave_reset();
 
-    gpio_pull_up(SPI_SLAVE_CS);
+    // gpio_pull_up(SPI_SLAVE_CS);
 
-    gpio_set_function(14, GPIO_FUNC_SPI);
-    gpio_set_function(15, GPIO_FUNC_SPI);
-    gpio_set_function(16, GPIO_FUNC_SPI);
-    gpio_set_function(17, GPIO_FUNC_SPI);
+    // gpio_set_function(14, GPIO_FUNC_SPI); // SCK
+    // gpio_pull_down(15);
+    // gpio_set_function(15, GPIO_FUNC_SPI); // MISO
+    // gpio_set_function(16, GPIO_FUNC_SPI); // MOSI
+    // gpio_set_function(17, GPIO_FUNC_SPI); // CS
 
+    // i2c_read_register = read_register;
+    // i2c_write_register = write_register;
+    // i2c_init(i2c1, BUS_BAUD);
+    // gpio_disable_pulls(6);
+    // gpio_set_function(6, GPIO_FUNC_I2C); // SDA
+    // gpio_disable_pulls(7);
+    // gpio_set_function(7, GPIO_FUNC_I2C); // SCL
+    // i2c_slave_init(i2c1, address, i2c_slave_event);
+
+    // Функции обратного вызова
     i2c_read_register = read_register;
     i2c_write_register = write_register;
+
+    // Инициализация, настраивает выводы под протокол i2c (для ведомого)
     i2c_init(i2c1, BUS_BAUD);
     gpio_disable_pulls(6);
     gpio_set_function(6, GPIO_FUNC_I2C); // SDA
     gpio_disable_pulls(7);
     gpio_set_function(7, GPIO_FUNC_I2C); // SCL
+
+    // При обращении по "address" вызвать функцию (обратным вызовом)
     i2c_slave_init(i2c1, address, i2c_slave_event);
+
+    /// ТЕОРИЯ /// п4.1.4 ///
+    //  Библиотека pico_i2c_slave разрешает события контроллера,
+    //  регистрирует свой обработчик и включает I2C1_IRQ на текущем ядре.
+    //  При прерывании SDK вызывает i2c_slave_event().
+    //  После обработки ядро возвращается к суперциклу.
+
+    // Настроить очередь spi
+    platform_spi_slave_reset();
+
+    // Инициализация пинов CSn spi
+    gpio_init(SPI_SLAVE_CS);                        // Инициализация пина 13
+    gpio_put(SPI_SLAVE_CS, 1);                      // Подали питание на пин
+    gpio_set_dir(SPI_SLAVE_CS, GPIO_OUT);           // Пин работает на выход
+    gpio_pull_up(SPI_SLAVE_CS);                     // Свободный вход CS подтянут к единице
+    gpio_set_function(SPI_SLAVE_CS, GPIO_FUNC_SPI); // CS // 13
+
+    // Настройка SPI1
+    // spi_init(spi1, BUS_BAUD);   //инициализирует аппаратный блок SPI1 (в функции platform_spi_slave_reset)
+    // spi_set_format(spi1, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST); // Настройка протокола
+    gpio_set_function(10, GPIO_FUNC_SPI); // SCK  // 10
+    gpio_set_function(11, GPIO_FUNC_SPI); // MOSI // 11
+    gpio_pull_down(12);                   // Свободный вход MISO подтянут к нулю
+    gpio_set_function(12, GPIO_FUNC_SPI); // MISO // 12
 }
 
 void platform_led_set(bool on)
