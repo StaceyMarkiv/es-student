@@ -9,5 +9,9 @@ typedef struct {
 } platform_bme_bus_t;
 
 void platform_init(void);
+
 bool platform_bme_read(void *interface, uint8_t reg, uint8_t *buffer, size_t length);
 void platform_bme_log(void *interface, const char *message);
+bool platform_bme_write(void *interface, uint8_t reg, const uint8_t *data, size_t size);
+
+uint64_t platform_time_us(void *interface);

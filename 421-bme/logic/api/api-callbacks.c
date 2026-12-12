@@ -6,12 +6,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <inttypes.h>
 
 static platform_bme_bus_t bus = {.address = 0x76};
 static bme280_t sensor = {
     .interface = &bus,
     .read = platform_bme_read,
     .log = platform_bme_log,
+    .write = platform_bme_write,
+    .time_us = platform_time_us,
 };
 
 static int hex_digit(char c)
@@ -184,10 +187,70 @@ static void read_regs(const command_t *command)
     }
 }
 
+static void write_reg(const command_t *command)
+{
+    uint8_t reg;
+    uint8_t value;
+    bool isCorrect = true;
+    if (command->argc == 3)
+    {
+        // разобрать номер регистра и значение через read_byte()
+        bool isParsedReg = read_byte(command->argv[0], &reg);
+        bool isParsedVal = read_byte(command->argv[1], &value);
+
+        isCorrect = isParsedReg && isParsedVal;
+    }
+    else
+    {
+        isCorrect = false;
+    }
+
+    if (isCorrect)
+    {
+        bme280_status_t status = bme280_write_reg(&sensor, reg, value);
+        puts(status_name(status));
+    }
+    else
+    {
+        puts(status_name(BME280_BAD_ARGUMENT));
+        return;
+    }
+}
+
+static void bme_raw(const command_t *command)
+{
+    bme280_raw_t raw;
+
+    // без аргументов вызвать bme280_measure_raw(), иначе BME280_BAD_ARGUMENT
+    if (command->argc == 1)
+    {
+        bme280_status_t status = bme280_measure_raw(&sensor, &raw);
+
+        // напечатать имя статуса
+        printf("%s", status_name(status));
+
+        // при BME280_OK три отсчёта через пробел в порядке температура, давление, влажность
+        if (status == BME280_OK)
+        {
+            printf(" %" PRIu32, raw.temperature);
+            printf(" %" PRIu32, raw.pressure);
+            printf(" %" PRIu16, raw.humidity);
+        }
+        puts("");
+    }
+    else
+    {
+        puts(status_name(BME280_BAD_ARGUMENT));
+        return;
+    }
+}
+
 const api_command_t api_commands[] = {
     {"bme_init", "[address]", bme_init},
     {"bme_id", "check chip ID", bme_id},
     {"read_regs", "<register> <count>", read_regs},
+    {"write_reg", "<register> <value>", write_reg},
+    {"bme_raw", "raw T, P and H", bme_raw},
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
