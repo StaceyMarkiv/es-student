@@ -1,0 +1,35 @@
+задание: 4.2.1
+проект: 421-bme
+устройство: 2e8a:000a
+серийный номер: 530328473923701C
+порт: COM9
+начало: 2026-12-12T23:34:20
+   0.000 --> bme_id
+   0.000 <-- bme_id
+   0.000 <-- BME280_NOT_INITIALIZED
+   0.000 --> read_regs 0xD0 1
+   0.047 <-- read_regs 0xD0 1
+   0.047 <-- BME280_NOT_INITIALIZED
+   0.047 --> bme_init 0x76
+   0.047 <-- bme_init 0x76
+   0.047 <-- BME280_OK
+   0.047 --> bme_id
+   0.047 <-- bme_id
+   0.047 <-- BME280_OK
+   0.047 --> read_regs 0xD0 1
+   0.047 <-- read_regs 0xD0 1
+   0.062 <-- BME280_OK 0x60
+   0.062 --> bme_init 0x77
+   0.062 <-- bme_init 0x77
+   0.062 <-- Не удалось прочитать регистр ID
+   0.078 <-- BME280_IO_ERROR
+   0.078 --> read_regs 0xD0 1
+   0.078 <-- read_regs 0xD0 1
+   0.078 <-- BME280_NOT_INITIALIZED
+   0.078 --> bme_init 0x76
+   0.078 <-- bme_init 0x76
+   0.078 <-- BME280_OK
+   0.078 --> read_regs 0xD0 1
+   0.078 <-- read_regs 0xD0 1
+   0.094 <-- BME280_OK 0x60
+   0.094 Проверка 4.2.1 пройдена

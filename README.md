@@ -62,3 +62,4 @@ Repo for studying of embedded systems
 ![](https://github.com/StaceyMarkiv/es-student/actions/workflows/check-4-1-3.yml/badge.svg)
 ![](https://github.com/StaceyMarkiv/es-student/actions/workflows/check-4-1-4.yml/badge.svg)
 ![](https://github.com/StaceyMarkiv/es-student/actions/workflows/check-4-1-5.yml/badge.svg)
+![](https://github.com/StaceyMarkiv/es-student/actions/workflows/check-4-2-1.yml/badge.svg)
