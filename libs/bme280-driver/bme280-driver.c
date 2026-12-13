@@ -89,42 +89,36 @@ bme280_status_t bme280_init(bme280_t *sensor)
     if (status == BME280_IO_ERROR && sensor->log != NULL)
         sensor->log(sensor, "Не удалось прочитать регистр ID");
 
-    if (status == BME280_OK)
-    {
-        // при успешной проверке ID продолжить с обоими признаками сброшенными
-
-        // записать SOFT_RESET в REG_RESET через write_byte()
-        if (!write_byte(sensor, REG_RESET, SOFT_RESET))
-            return BME280_IO_ERROR;
-
-        // дождаться готовности через wait_ready(sensor, true), при ошибке вернуть её статус
-        status = wait_ready(sensor, true);
-        if (status != BME280_OK)
-        {
-            return status;
-        }
-
-        // записать 0x00 в REG_CONFIG
-        if (!write_byte(sensor, REG_RESET, SOFT_RESET))
-            return BME280_IO_ERROR;
-
-        // записать OSRS_X1 в REG_CTRL_HUM
-        if (!write_byte(sensor, REG_CTRL_HUM, OSRS_X1))
-            return BME280_IO_ERROR;
-
-        // записать CTRL_MEAS_X1 в REG_CTRL_MEAS
-        if (!write_byte(sensor, REG_CTRL_MEAS, CTRL_MEAS_X1))
-            return BME280_IO_ERROR;
-
-        sensor->_init = true;
-        sensor->ready = true;
+    // при ошибке проверки ID сразу вернуть её статус
+    if (status != BME280_OK)
         return status;
-    }
-    else
-    {
-        // при ошибке проверки ID сразу вернуть её статус
+
+    // при успешной проверке ID продолжить с обоими признаками сброшенными
+
+    // записать SOFT_RESET в REG_RESET через write_byte()
+    if (!write_byte(sensor, REG_RESET, SOFT_RESET))
+        return BME280_IO_ERROR;
+
+    // дождаться готовности через wait_ready(sensor, true), при ошибке вернуть её статус
+    status = wait_ready(sensor, true);
+    if (status != BME280_OK)
         return status;
-    }
+
+    // записать 0x00 в REG_CONFIG
+    if (!write_byte(sensor, REG_CONFIG, 0x00))
+        return BME280_IO_ERROR;
+
+    // записать OSRS_X1 в REG_CTRL_HUM
+    if (!write_byte(sensor, REG_CTRL_HUM, OSRS_X1))
+        return BME280_IO_ERROR;
+
+    // записать CTRL_MEAS_X1 в REG_CTRL_MEAS
+    if (!write_byte(sensor, REG_CTRL_MEAS, CTRL_MEAS_X1))
+        return BME280_IO_ERROR;
+
+    sensor->_init = true;
+    sensor->ready = true;
+    return status;
 }
 
 bme280_status_t bme280_read_reg(bme280_t *sensor, uint8_t reg, uint8_t *buffer, size_t length)
