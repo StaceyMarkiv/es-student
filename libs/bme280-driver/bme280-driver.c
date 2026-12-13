@@ -96,7 +96,7 @@ static bool read_calibration(bme280_t *sensor, bme280_calibration_t *out)
         .dig_P9 = signed_field(le16(tp + 22), 0x8000),
 
         .dig_H1 = tp[25],
-python check-4-2-3.py
+        
         // dig_H2 и dig_H3 по таблице 16
         .dig_H2 = signed_field(le16(h), 0x8000),
         .dig_H3 = h[2],
