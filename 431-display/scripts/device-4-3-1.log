@@ -1,0 +1,34 @@
+задание: 4.3.1
+проект: 431-display
+устройство: 2e8a:000a
+серийный номер: E6614104034E9E2F
+порт: COM8
+начало: 2026-12-15T23:48:06
+   0.000 --> version
+   0.000 <-- version
+   0.000 <-- OK 431-display
+   0.000 --> no_such_command
+   0.000 <-- no_such_command
+   0.000 <-- error: unknown command 'no_such_command', try help
+   0.000 --> disp_test_bus
+   0.000 <-- disp_test_bus
+   0.000 <-- OK MADCTL 0x48 0xA8 RESTORED
+   0.000 --> disp_test_bus 1
+   0.000 <-- disp_test_bus 1
+   0.000 <-- ERR_ARGS
+   0.000 --> disp_id
+   0.000 <-- disp_id
+   0.000 <-- OK ID 0x9341
+   0.000 --> disp_id 1
+   0.016 <-- disp_id 1
+   0.016 <-- ERR_ARGS
+   0.016 --> disp_backlight 0
+   0.016 <-- disp_backlight 0
+   0.016 <-- OK
+   0.016 --> disp_backlight 1
+   0.016 <-- disp_backlight 1
+   0.016 <-- OK
+   0.016 --> disp_backlight 2
+   0.016 <-- disp_backlight 2
+   0.016 <-- ERR_ARGS
+Проверка 4.3.1 прошла
