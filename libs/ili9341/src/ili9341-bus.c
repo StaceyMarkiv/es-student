@@ -49,12 +49,12 @@ bool ili9341_bus_write_command(const ili9341_bus_t *bus, uint8_t command, const 
             return false;
 
         // передайте буфер через ili9341_bus_write_data
-        size_t writen_size = ili9341_bus_write_data(bus, data, size);
+        bool write_success = ili9341_bus_write_data(bus, data, size);
 
         // и поднимите CS перед возвратом результата
         ili9341_bus_end(bus);
 
-        return writen_size == size;
+        return write_success;
     }
 }
 

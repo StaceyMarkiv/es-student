@@ -18,6 +18,6 @@ typedef struct
     void *context;
     uint16_t width;
     uint16_t height;
-    display_mif_write_t write;
-    display_mif_fill_t fill;
+    display_mif_write_t write; // принимает координаты и размеры прямоугольника отдельными аргументами, затем массив цветов RGB888 в порядке строк
+    display_mif_fill_t fill;   // принимает те же координаты и размеры и один цвет
 } display_mif_t;

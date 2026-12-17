@@ -11,3 +11,13 @@ middleware_t *middleware_init(pif_t *pif)
 
     return &middleware;
 }
+
+// middleware_t *middleware_init(pif_t *pif)
+// {
+//     st7789_init(&middleware.st7789, &middleware.display, &pif->spi, &pif->cs, &pif->dc,
+//                 &pif->reset, &pif->backlight, &pif->time);
+
+//     st7789_start(&middleware.st7789);
+
+//     return &middleware;
+// }
